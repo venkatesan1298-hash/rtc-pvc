@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RTC PVC Portal</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f1f5f3;color:#222}
+header{background:#126b43;color:white;padding:22px;text-align:center}
+main{max-width:650px;margin:25px auto;padding:15px}
+.card{background:white;padding:22px;border-radius:14px;
+box-shadow:0 3px 12px #0001}
+input,button{width:100%;padding:13px;margin:10px 0;
+border-radius:8px;font-size:16px}
+input{border:1px solid #bbb}
+button{border:0;background:#147747;color:white;font-weight:bold}
+button:disabled{opacity:.5}
+#preview{width:100%;margin-top:15px;display:none}
+.notice{color:#a33;font-size:13px}
+footer{text-align:center;padding:20px;color:#666}
+</style>
+</head>
+<body>
+<header>
+<h1>RTC PVC</h1>
+<p>Personal PVC Reference Print Portal</p>
+</header>
+<main>
+<div class="card">
+<h2>Upload Your Image</h2>
+<p>Select a personal reference image (JPG/PNG).</p>
+<input type="file" id="photo" accept="image/jpeg,image/png">
+<img id="preview" alt="Uploaded reference image">
+<button id="print" disabled>Print Reference Copy</button>
+<p class="notice">PERSONAL REFERENCE COPY –
+NOT VALID FOR OFFICIAL USE.</p>
+</div>
+</main>
+<footer>RTC PVC | Personal Reference Printing</footer>
+<script>
+const photo=document.getElementById('photo');
+const preview=document.getElementById('preview');
+const printBtn=document.getElementById('print');
+
+photo.addEventListener('change',()=>{
+ const file=photo.files[0];
+ if(!file)return;
+ if(!['image/jpeg','image/png'].includes(file.type)){
+ alert('Select JPG or PNG image');
+ return;
+ }
+ if(file.size>5*1024*1024){
+ alert('Maximum file size is 5 MB');
+ photo.value='';
+ return;
+ }
+ preview.src=URL.createObjectURL(file);
+ preview.style.display='block';
+ printBtn.disabled=false;
+});
+printBtn.addEventListener('click',()=>{
+ const w=window.open('','_blank');
+ if(!w){alert('Allow popups to print');return;}
+ w.document.write(`
+ <html><head><title>RTC PVC Reference</title>
+ <style>
+ body{text-align:center;font-family:Arial}
+ img{max-width:100%;max-height:65vh;object-fit:contain}
+ .mark{color:#a00;font-weight:bold}
+ @media print{body{margin:10mm}}
+ </style></head><body>
+ <h2>RTC PVC</h2>
+ <p class="mark">PERSONAL REFERENCE COPY - NOT VALID FOR OFFICIAL USE</p>
+ <img src="${preview.src}">
+ <script>window.onload=()=>window.print();<\/script>
+ </body></html>`);
+ w.document.close();
+});
+</script>
+</body>
+</html>
